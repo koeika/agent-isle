@@ -18,7 +18,10 @@ import AppKit
         let small = NotchLayout(screen: NSRect(x: 0, y: 0, width: 600, height: 500), notchWidth: 0, notchHeight: 0)
         precondition(small.frame(expanded: true).width <= 576)
         precondition(AlertPolicy.priority("waiting") > AlertPolicy.priority("completed"))
-        precondition(!AlertPolicy.expires("waiting") && AlertPolicy.expires("completed"))
+        precondition(AlertPolicy.displayDuration("waiting", configured: 15) == 2)
+        precondition(AlertPolicy.displayDuration("waiting", configured: 2) == 2)
+        precondition(AlertPolicy.displayDuration("completed", configured: 5) == 5)
+        precondition(AlertPolicy.displayDuration("error", configured: 8) == 8)
         print("PASS: top attachment, camera clearance, 640pt width, compact single-row alert and flat-screen fallback")
     }
 }

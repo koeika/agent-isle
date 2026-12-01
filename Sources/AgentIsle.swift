@@ -261,8 +261,8 @@ final class IsleModel: ObservableObject {
                 AgentAlert(key: $0.key, status: "waiting", title: $0.title, provider: $0.provider, detail: $0.detail, at: Date().timeIntervalSince1970)
             }
         }
-        // Never let a completion in the same batch hide a question. Questions
-        // stay visible until an answer/cancel is observed, even as tools run.
+        // Give questions priority over completion alerts. Their compact waiting
+        // indicator remains after the brief banner has closed.
         if let question = incoming.last(where: { $0.status == "waiting" }) {
             if let active = banner, active.status == "waiting", active.key != question.key, isWaiting(active.key) {
                 notificationQueue.append(active)
@@ -286,20 +286,23 @@ final class IsleModel: ObservableObject {
         collapseWork?.cancel()
         guard !preferences.value.quiet && !(preferences.value.quietWhenLocked && screenLocked) else { return }
         if preferences.value.reveal { banner = alert }
-        audit("alert", ["status": alert.status, "provider": alert.provider, "presentation": expanded ? "expanded" : "single-row", "sticky": !AlertPolicy.expires(alert.status)])
+        let duration = AlertPolicy.displayDuration(alert.status, configured: preferences.value.revealSeconds)
+        let deadline = DispatchTime.now() + duration
+        audit("alert", ["status": alert.status, "provider": alert.provider, "presentation": expanded ? "expanded" : "single-row", "displaySeconds": duration])
         resize?()
         play(alert.status)
         if notifications { notify(alert) }
-        guard AlertPolicy.expires(alert.status) else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
             self.banner = nil
+            self.audit("alert-dismissed", ["status": alert.status, "provider": alert.provider,
+                                            "reason": "timeout", "stillWaiting": self.isWaiting(alert.key)])
             self.presentNext()
             self.resize?()
             if self.banner == nil && !self.hovered && !self.pinned { self.setExpanded(false) }
         }
         collapseWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + preferences.value.revealSeconds, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: deadline, execute: work)
     }
 
     func setExpanded(_ value: Bool) {

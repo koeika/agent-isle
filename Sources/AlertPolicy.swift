@@ -8,5 +8,7 @@ enum AlertPolicy {
         default: return 1
         }
     }
-    static func expires(_ status: String) -> Bool { status != "waiting" }
+    static func displayDuration(_ status: String, configured: Double) -> Double {
+        status == "waiting" ? 2 : configured
+    }
 }

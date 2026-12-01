@@ -20,7 +20,7 @@ private struct SettingsPage: Identifiable {
     ]
 }
 struct SettingsView: View {
-    private var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.6.11" }
+    private var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.6.12" }
     @ObservedObject var model: IsleModel
     @ObservedObject var preferences: AppPreferences
     @State private var page = "general"
@@ -131,7 +131,7 @@ struct SettingsView: View {
             group("收起") {
                 toggle("鼠标离开时自动收起", \.autoCollapse)
                 HStack { Text("自动提醒停留时长"); Spacer(); Picker("", selection: binding(\.revealSeconds)) { ForEach([2.0,3,5,8,10,15], id: \.self) { Text("\(Int($0)) 秒").tag($0) } }.labelsHidden().frame(width: 95) }
-                note("完成和错误提醒到时收起；需要输入的提醒保留至已回答。Esc 可提前关闭当前提醒。")
+                note("需要输入提醒展示 2 秒后收起，待输入状态继续显示在小岛上。完成和错误提醒使用上方时长。Esc 可提前关闭提醒。")
                 toggle("点击外部关闭自动提醒", \.outsideDismiss)
                 HStack { Text("清理闲置会话"); Spacer(); Picker("", selection: binding(\.cleanupHours)) { ForEach([0.5,1,2,4,8,24,0], id: \.self) { Text($0 == 0 ? "永不" : $0 == 0.5 ? "30 分钟" : "\(Int($0)) 小时").tag($0) } }.labelsHidden().frame(width: 105) }
                 note("只隐藏超时的非活跃会话，原始记录保留。")
